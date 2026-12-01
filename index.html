@@ -192,7 +192,35 @@
   .btn:hover {
     background: #ebe6dc;
   }
+  
+.btn.is-muted {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
 
+  .search-toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: #26221e;
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+    border-left: 4px solid #d97706;
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .search-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  
   .btn-accent {
     background: var(--accent);
     color: #fff;
@@ -564,7 +592,8 @@
     <span id="sourceStatus">Режим: демонстрационная база</span>
   </div>
 </div>
-
+<div id="searchToast" class="search-toast">Сначала очистите строку поиска (нажмите ✕)</div>
+  
 <main class="container" id="catalogRoot"></main>
 
 <button id="backToTop" title="Вернуться в начало страницы">↑ Наверх</button>
@@ -1194,13 +1223,44 @@ clearBtn.addEventListener("click", () => {
   searchInput.focus();
 });
 
-document.getElementById("expandAllBtn").addEventListener("click", () => {
+const expandAllBtn = document.getElementById("expandAllBtn");
+const collapseAllBtn = document.getElementById("collapseAllBtn");
+const searchToast = document.getElementById("searchToast");
+let toastTimer = null;
+
+function showSearchToast() {
+  if (!searchToast) return;
+  searchToast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    searchToast.classList.remove("show");
+  }, 2600);
+}
+
+function updateToggleButtonsState() {
+  const hasQuery = searchInput.value.trim().length > 0;
+  expandAllBtn.classList.toggle("is-muted", hasQuery);
+  collapseAllBtn.classList.toggle("is-muted", hasQuery);
+}
+
+searchInput.addEventListener("input", updateToggleButtonsState);
+clearBtn.addEventListener("click", updateToggleButtonsState);
+
+expandAllBtn.addEventListener("click", () => {
+  if (searchInput.value.trim().length > 0) {
+    showSearchToast();
+    return;
+  }
   currentCatalog.sections.forEach(s => openRanges.add(s.id));
   currentCatalog.allUnits.forEach(u => openUnits.add(u.key));
   renderCatalog(searchInput.value);
 });
 
-document.getElementById("collapseAllBtn").addEventListener("click", () => {
+collapseAllBtn.addEventListener("click", () => {
+  if (searchInput.value.trim().length > 0) {
+    showSearchToast();
+    return;
+  }
   openRanges.clear();
   openUnits.clear();
   renderCatalog(searchInput.value);
