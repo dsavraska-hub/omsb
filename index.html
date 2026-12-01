@@ -941,3 +941,283 @@ function renderCatalog(filterQuery = "") {
         rawQ
       );
 
+const allTokensInUnit = tokens.every(t => matchesToken(unitSearchCorpus, t));
+      if (!allTokensInUnit) return;
+
+      const filteredRows = unit.rows.filter(r => {
+        const rowSearchCorpus = prepareSearchCorpus(
+          `${unit.key} ${unit.divisions} ${unit.alts.join(" ")} ${r.unit} ${r.title} ${r.note}`,
+          rawQ
+        );
+        return tokens.every(t => matchesToken(rowSearchCorpus, t));
+      });
+
+      const finalRows = filteredRows.length > 0 ? filteredRows : unit.rows;
+      matchedUnits.push({ unit, rows: finalRows });
+      visibleUnitsCount++;
+      visibleRowsCount += finalRows.length;
+    });
+
+    if (matchedUnits.length === 0) return;
+
+    const isRangeOpen = tokens.length > 0 || openRanges.has(sec.id);
+    const totalCasesInSec = matchedUnits.reduce((acc, item) => acc + item.rows.length, 0);
+
+    html += `<section class="range-group ${isRangeOpen ? "open" : ""}" data-range-id="${sec.id}">`;
+    html += `
+      <div class="range-header" onclick="toggleRange('${sec.id}')">
+        <div class="range-title">
+          <span class="range-chevron">▶</span>
+          <span>${escapeHtml(sec.title)}</span>
+        </div>
+        <div class="range-meta">Подразделений: ${matchedUnits.length} • Дел: ${totalCasesInSec}</div>
+      </div>
+    `;
+
+    html += `<div class="range-body">`;
+    matchedUnits.forEach(({ unit, rows }) => {
+      const isUnitOpen = tokens.length > 0 || openUnits.has(unit.key);
+      const displayLabel = unit.meta.type === "omsb" ? `ОМСБ № ${unit.key}` : unit.key;
+
+      let altHtml = "";
+      if (unit.alts.length > 0) {
+        const links = unit.alts.map(alt => {
+          const targetExists = currentCatalog.allUnits.some(u => u.key.toLowerCase() === alt.toLowerCase());
+          if (targetExists) {
+            return `<span class="alt-link" onclick="jumpToUnit(event, '${escapeHtml(alt)}')" title="Перейти к карточке ${escapeHtml(alt)}">${highlightText(alt, tokens)}</span>`;
+          }
+          return highlightText(alt, tokens);
+        }).join(", ");
+        altHtml = `<span class="alt-badge">Возможный доп.№ мсб: ${links}</span>`;
+      }
+
+      html += `<div class="unit-card ${isUnitOpen ? "open" : ""}" id="${unit.domId}" data-unit-key="${escapeHtml(unit.key)}">`;
+      html += `
+        <div class="unit-header" onclick="toggleUnit('${escapeHtml(unit.key)}')">
+          <div class="unit-main-info">
+            <span class="unit-chevron">▶</span>
+            <span class="unit-num ${unit.meta.isGuard ? "is-guard" : ""}">${highlightText(displayLabel, tokens)}</span>
+            ${altHtml}
+            ${unit.divisions ? `<span class="unit-divisions">— ${highlightText(unit.divisions, tokens)}</span>` : ""}
+          </div>
+          <div class="unit-tags">
+            <span class="count-pill">Дел: ${rows.length}</span>
+          </div>
+        </div>
+      `;
+
+      html += `<div class="unit-body">`;
+      if (isUnitOpen) {
+        html += renderCasesTable(rows, tokens);
+      }
+      html += `</div></div>`;
+    });
+    html += `</div></section>`;
+  });
+
+  if (!html) {
+    html = `<div class="empty-msg">По запросу «<strong>${escapeHtml(rawQ)}</strong>» ничего не найдено. Попробуйте изменить номер или убрать лишние символы.</div>`;
+  }
+
+  root.innerHTML = html;
+  document.getElementById("statsLabel").textContent =
+    `Показано подразделений: ${visibleUnitsCount} • Архивных записей: ${visibleRowsCount}`;
+}
+
+function renderCasesTable(rows, tokens) {
+  let t = `
+    <table class="cases-table">
+      <thead>
+        <tr>
+          <th style="width:90px;">№ дела</th>
+          <th style="width:180px;">Воинская часть</th>
+          <th>Наименование документа</th>
+          <th style="width:185px;">Даты</th>
+          <th style="width:210px;">Примечание / Фонд</th>
+          <th style="width:110px;">ОБД</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  rows.forEach(r => {
+    const isRef = !r.dates && /в документах/i.test(r.title || "");
+    let actionCell = "—";
+    if (r.url && /^https?:\/\//i.test(r.url.trim())) {
+      actionCell = `<a class="obd-btn" href="${escapeHtml(r.url.trim())}" target="_blank" rel="noopener noreferrer">Открыть</a>`;
+    } else if (isRef) {
+      const refMatch = (r.title || "").match(/ОМСБ\s+([0-9а-яё\s\[\]]+)/i);
+      if (refMatch) {
+        const targetKey = refMatch.at(1).trim();
+        const targetUnit = currentCatalog.allUnits.find(u => u.key.toLowerCase() === targetKey.toLowerCase());
+        if (targetUnit) {
+          actionCell = `<button class="btn" style="padding:3px 8px; font-size:12px;" onclick="jumpToUnit(event, '${escapeHtml(targetUnit.key)}')">Перейти →</button>`;
+        }
+      }
+    }
+
+    t += `
+      <tr class="${isRef ? "ref-row" : ""}">
+        <td><strong>${escapeHtml(r.delo || "—")}</strong></td>
+        <td>${highlightText(r.unit || "—", tokens)}</td>
+        <td>${highlightText(r.title || "—", tokens)}</td>
+        <td>${escapeHtml(r.dates || "—")}</td>
+        <td>${highlightText(r.note || "", tokens)}</td>
+        <td>${actionCell}</td>
+      </tr>
+    `;
+  });
+
+  t += `</tbody></table>`;
+  return t;
+}
+
+window.toggleRange = function(rangeId) {
+  if (openRanges.has(rangeId)) openRanges.delete(rangeId);
+  else openRanges.add(rangeId);
+  renderCatalog(document.getElementById("searchInput").value);
+};
+
+window.toggleUnit = function(unitKey) {
+  if (openUnits.has(unitKey)) openUnits.delete(unitKey);
+  else openUnits.add(unitKey);
+  renderCatalog(document.getElementById("searchInput").value);
+};
+
+window.jumpToUnit = function(event, targetKey) {
+  event.stopPropagation();
+  const target = currentCatalog.allUnits.find(u => u.key.toLowerCase() === targetKey.toLowerCase());
+  if (!target) return;
+
+  const parentSec = currentCatalog.sections.find(sec => sec.units.some(u => u.key === target.key));
+  if (parentSec) openRanges.add(parentSec.id);
+  openUnits.add(target.key);
+
+  renderCatalog(document.getElementById("searchInput").value);
+
+  setTimeout(() => {
+    const el = document.getElementById(target.domId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.classList.add("flash");
+      setTimeout(() => el.classList.remove("flash"), 1600);
+    }
+  }, 60);
+};
+
+async function loadDatabase(forceRefresh = false) {
+  const statusEl = document.getElementById("sourceStatus");
+  const csvUrl = (GOOGLE_SHEET_CSV_URL || "").trim();
+
+  const cached = localStorage.getItem("omsb_cached_rows_v1");
+  const cachedTs = localStorage.getItem("omsb_cached_ts_v1");
+
+  if (cached) {
+    try {
+      const parsedCached = JSON.parse(cached);
+      currentCatalog = buildCatalog(parsedCached);
+      const timeNote = cachedTs ? ` от ${formatTimestamp(Number(cachedTs))}` : "";
+      statusEl.textContent = `Кэш браузера${timeNote} (записей: ${parsedCached.length})`;
+    } catch (e) {
+      currentCatalog = buildCatalog(FALLBACK_ROWS);
+    }
+  } else {
+    currentCatalog = buildCatalog(FALLBACK_ROWS);
+    statusEl.textContent = "Загрузка данных из таблицы...";
+  }
+  renderCatalog(document.getElementById("searchInput").value);
+
+  if (!csvUrl) {
+    statusEl.textContent = "Режим: демонстрационная база";
+    return;
+  }
+
+  try {
+    const fetchUrl = forceRefresh
+      ? csvUrl + (csvUrl.includes("?") ? "&" : "?") + "_t=" + Date.now()
+      : csvUrl;
+    const resp = await fetch(fetchUrl);
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    const text = await resp.text();
+    const parsed = csvRowsToObjects(parseCSV(text));
+    if (parsed.length === 0) throw new Error("Пустая таблица");
+
+    const nowTs = Date.now();
+    localStorage.setItem("omsb_cached_rows_v1", JSON.stringify(parsed));
+    localStorage.setItem("omsb_cached_ts_v1", String(nowTs));
+
+    currentCatalog = buildCatalog(parsed);
+    statusEl.textContent = `Обновлено по состоянию на ${formatTimestamp(nowTs)} (записей: ${parsed.length})`;
+    renderCatalog(document.getElementById("searchInput").value);
+  } catch (err) {
+    if (cached) {
+      const parsedCached = JSON.parse(cached);
+      const timeNote = cachedTs ? ` от ${formatTimestamp(Number(cachedTs))}` : "";
+      statusEl.textContent = `Офлайн-режим: кэш${timeNote} (записей: ${parsedCached.length})`;
+    } else {
+      statusEl.textContent = `Ошибка загрузки таблицы (${err.message})`;
+    }
+  }
+}
+
+const searchInput = document.getElementById("searchInput");
+const clearBtn = document.getElementById("clearSearch");
+let searchDebounceTimer = null;
+
+function runSearchNow() {
+  clearTimeout(searchDebounceTimer);
+  renderCatalog(searchInput.value);
+}
+
+searchInput.addEventListener("input", () => {
+  clearBtn.style.display = searchInput.value ? "block" : "none";
+  clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(() => {
+    renderCatalog(searchInput.value);
+  }, 300);
+});
+
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    runSearchNow();
+  }
+});
+
+clearBtn.addEventListener("click", () => {
+  searchInput.value = "";
+  clearBtn.style.display = "none";
+  runSearchNow();
+  searchInput.focus();
+});
+
+document.getElementById("expandAllBtn").addEventListener("click", () => {
+  currentCatalog.sections.forEach(s => openRanges.add(s.id));
+  currentCatalog.allUnits.forEach(u => openUnits.add(u.key));
+  renderCatalog(searchInput.value);
+});
+
+document.getElementById("collapseAllBtn").addEventListener("click", () => {
+  openRanges.clear();
+  openUnits.clear();
+  renderCatalog(searchInput.value);
+});
+
+document.getElementById("reloadDataBtn").addEventListener("click", () => {
+  loadDatabase(true);
+});
+
+const backToTopBtn = document.getElementById("backToTop");
+if (backToTopBtn) {
+  window.addEventListener("scroll", () => {
+    backToTopBtn.style.display = window.scrollY > 350 ? "block" : "none";
+  });
+  backToTopBtn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
+loadDatabase(false);
+</script>
+</body>
+</html>
