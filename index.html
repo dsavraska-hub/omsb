@@ -839,10 +839,13 @@ function buildCatalog(rawRows) {
           if (clean) altsSet.add(clean);
         });
       }
-      if (r.unit && r.unit.trim()) {
-        divisionsSet.add(r.unit.trim());
-      }
-    });
+       if (r.unit && r.unit.trim()) {
+     r.unit.split(/[,;\r\n]+/).forEach(part => {
+       const clean = part.replace(/\s+/g, " ").trim();
+       if (clean) divisionsSet.add(clean);
+     });
+   }
+ });
 
     group.rows.sort((a, b) => {
       const da = getStartDateSortValue(a.dates);
@@ -851,7 +854,7 @@ function buildCatalog(rawRows) {
       return (a.delo || "").localeCompare(b.delo || "", "ru", { numeric: true });
     });
 
-    group.divisions = Array.from(divisionsSet).join(" → ");
+    group.divisions = Array.from(divisionsSet).join(", ");
     group.alts = Array.from(altsSet);
     group.domId = "unit-" + encodeURIComponent(group.key).replace(/%/g, "_");
     return group;
