@@ -199,26 +199,29 @@
   }
 
   .search-toast {
-    position: fixed;
-    top: 72px;
-    left: 50%;
-    transform: translateX(-50%) translateY(-10px);
-    background: #26221e;
-    color: #fff;
-    padding: 9px 16px;
-    border-radius: 6px;
-    font-size: 13.5px;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+    position: absolute;
+    right: 36px;
+    top: 50%;
+    transform: translateY(-50%) translateX(8px);
+    background: #fdf6e3;
+    color: #5c3c00;
+    border: 1px solid #e2c07d;
     border-left: 4px solid #d97706;
-    z-index: 999;
+    padding: 5px 12px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    z-index: 10;
     opacity: 0;
     pointer-events: none;
+    white-space: nowrap;
     transition: opacity 0.2s, transform 0.2s;
   }
 
   .search-toast.show {
     opacity: 1;
-    transform: translateX(-50%) translateY(0);
+    transform: translateY(-50%) translateX(0);
   }
   
   .btn-accent {
@@ -580,7 +583,8 @@
 <div class="sticky-controls">
   <div class="controls-inner">
     <div class="search-wrap">
-      <input type="text" id="searchInput" placeholder="Поиск: № ОМСБ и дивизия (напр. 33 62), 33 [2], фамилия начмеда... (Enter или пауза)">
+      <input type="text" id="searchInput" placeholder="Поиск: № ОМСБ и дивизия (например: 33 62, 33 [2], гв., схемы... (Enter или пауза)">
+      <div id="searchToast" class="search-toast">Сначала очистите строку поиска (нажмите ✕)</div>
       <button class="clear-btn" id="clearSearch" title="Очистить поиск">×</button>
     </div>
     <button class="btn" id="expandAllBtn">Развернуть всё</button>
@@ -592,7 +596,6 @@
     <span id="sourceStatus">Режим: демонстрационная база</span>
   </div>
 </div>
-<div id="searchToast" class="search-toast">Сначала очистите строку поиска (нажмите ✕)</div>
   
 <main class="container" id="catalogRoot"></main>
 
