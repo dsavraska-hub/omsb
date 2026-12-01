@@ -586,54 +586,31 @@
 </footer>
 
 <script>
-// ============================================================================
-// НАСТРОЙКИ ПОДКЛЮЧЕНИЯ (ВСТАВЬТЕ ВАШИ ССЫЛКИ ВНУТРЬ КАВЫЧЕК)
-// ============================================================================
-
-// 1. Ссылка на опубликованный лист Google Таблицы в формате CSV
 const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSLGd6h48ok8UcplKNcyVJqaXTIabLHKjdp_W0LWj402WWEtH76v7YCAa-JNHpUW9xzfNs57twCA-SI/pub?gid=288235044&single=true&output=csv";
-
-// 2. Ссылка на страницу Boosty для добровольной поддержки проекта
 const SUPPORT_URL = "";
 
-// ============================================================================
-// ДЕМОНСТРАЦИОННЫЕ ДАННЫЕ (ИСПОЛЬЗУЮТСЯ, ПОКА НЕ ПОДКЛЮЧЕНА GOOGLE ТАБЛИЦА)
-// ============================================================================
 const FALLBACK_ROWS = [
-  { delo: "132", msb: "33 [2]", altMsb: "МСР 44 сбр", unit: "62 сд(3)", title: "Алфавитная книга умерших", dates: "21.07.1942-17.08.1942", url: "https://obd-memorial.ru/", note: "" },
-  { delo: "134", msb: "33 [2]", altMsb: "", unit: "62 сд(3)", title: "Книга погребения", dates: "01.05.1942-20.07.1942", url: "https://obd-memorial.ru/", note: "начмед военврач 2 ранга Иванов" },
-  { delo: "210", msb: "33", altMsb: "", unit: "62 сд(2)", title: "Книга учета умерших", dates: "___.___.1941-___.___.1942", url: "https://obd-memorial.ru/", note: "" },
-  { delo: "415", msb: "33 [3]", altMsb: "493 гв.", unit: "22 гв.сд(1)", title: "Именной список безвозвратных потерь", dates: "15.02.1943-30.09.1943", url: "https://obd-memorial.ru/", note: "" },
-  { delo: "800", msb: "182", altMsb: "", unit: "167 сд(2)", title: "Алфавитная книга умерших", dates: "06.01.1945-11.04.1945", url: "https://obd-memorial.ru/", note: "" },
-  { delo: "912", msb: "193", altMsb: "", unit: "116 сд(2)", title: "Книга погребения", dates: "Между 01.04.1942 и 31.12.1943", url: "https://obd-memorial.ru/", note: "" },
-  { delo: "нет", msb: "195", altMsb: "195 гв.", unit: "150 сд(2)", title: "в документах ОМСБ 195 гв.", dates: "", url: "", note: "См. фонд гвардейского ОМСБ" },
-  { delo: "1050", msb: "195 гв.", altMsb: "195", unit: "150 сд(2), 22 гв.сд(2)", title: "Книга учета умерших (продолжена после переформирования)", dates: "10.08.1942-14.05.1944", url: "https://obd-memorial.ru/", note: "" },
-  { delo: "2585", msb: "601", altMsb: "ОМСР 9 гв.сбр", unit: "31 гв.сд", title: "Алфавитная книга умерших", dates: "__.02.1944-19.04.1945", url: "https://obd-memorial.ru/", note: "" },
-  { delo: "нет", msb: "ОМСР 9 гв.сбр", altMsb: "601", unit: "9 гв.сбр", title: "в документах ОМСБ 601", dates: "", url: "", note: "" },
-  { delo: "1420", msb: "МСР 533", altMsb: "", unit: "533 сп", title: "Журнал учета раненых и больных", dates: "12.03.1943-28.11.1943", url: "https://obd-memorial.ru/", note: "Оп. 18001" },
-  { delo: "77", msb: "ППГ 2", altMsb: "", unit: "Полевой подвижной госпиталь № 2", title: "Книга умерших", dates: "04.09.1941-18.12.1941", url: "https://obd-memorial.ru/", note: "" },
-  { delo: "нет", msb: "нет", altMsb: "", unit: "", title: "нет такого № дела среди доступных по мсб в ОБД", dates: "", url: "", note: "Дела 483, 484, 500" }
+  { delo: "132", msb: "33", altMsb: "МСР 44 сбр", unit: "62 сд(3)", title: "Алфавитная книга умерших", dates: "21.07.1942-17.08.1942", url: "https://obd-memorial.ru", note: "" }
 ];
 
-// Инициализация кнопки поддержки Boosty
 (function initSupportLink() {
   const url = (SUPPORT_URL || "").trim();
   if (url) {
     const container = document.getElementById("supportContainer");
     const link = document.getElementById("supportLink");
-    link.href = url;
-    container.style.display = "inline";
+    if (container && link) {
+      link.href = url;
+      container.style.display = "inline";
+    }
   }
 })();
 
-// Форматирование даты и времени обновления ("28.11.2026 в 14:35")
 function formatTimestamp(ts) {
   const d = new Date(ts);
   const pad = n => String(n).padStart(2, "0");
   return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} в ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-// Парсер CSV
 function parseCSV(text) {
   const rows = [];
   let row = [];
@@ -641,8 +618,8 @@ function parseCSV(text) {
   let inQuotes = false;
 
   for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    const next = text[i + 1];
+    const ch = text.charAt(i);
+    const next = text.charAt(i + 1);
 
     if (inQuotes) {
       if (ch === '"' && next === '"') {
@@ -685,25 +662,26 @@ function parseCSV(text) {
 function csvRowsToObjects(csvRows) {
   if (!csvRows || csvRows.length === 0) return [];
   let startIdx = 0;
-  const firstCol = (csvRows[0][0] || "").toLowerCase();
-  const secondCol = (csvRows[0][1] || "").toLowerCase();
+  const header = csvRows.at(0) || [];
+  const firstCol = (header.at(0) || "").toLowerCase();
+  const secondCol = (header.at(1) || "").toLowerCase();
   if (firstCol.includes("дела") || secondCol.includes("медсанбат") || secondCol.includes("мсб")) {
     startIdx = 1;
   }
 
   const result = [];
   for (let i = startIdx; i < csvRows.length; i++) {
-    const r = csvRows[i];
+    const r = csvRows.at(i);
     if (!r || r.every(cell => !cell)) continue;
     result.push({
-      delo: r[0] || "",
-      msb: r[1] || "",
-      altMsb: r[2] || "",
-      unit: r[3] || "",
-      title: r[4] || "",
-      dates: r[5] || "",
-      url: r[6] || "",
-      note: r[7] || ""
+      delo: r.at(0) || "",
+      msb: r.at(1) || "",
+      altMsb: r.at(2) || "",
+      unit: r.at(3) || "",
+      title: r.at(4) || "",
+      dates: r.at(5) || "",
+      url: r.at(6) || "",
+      note: r.at(7) || ""
     });
   }
   return result;
@@ -716,9 +694,9 @@ function getStartDateSortValue(dateStr) {
 
   const fullMatch = clean.match(/(\d{1,2}|_+)\.(\d{1,2}|_+)\.(\d{4})/);
   if (fullMatch) {
-    const year = parseInt(fullMatch[3], 10);
-    const monthRaw = fullMatch[2];
-    const dayRaw = fullMatch[1];
+    const year = parseInt(fullMatch.at(3), 10);
+    const monthRaw = fullMatch.at(2);
+    const dayRaw = fullMatch.at(1);
     const month = monthRaw.includes("_") ? 0 : parseInt(monthRaw, 10);
     const day = dayRaw.includes("_") ? 0 : parseInt(dayRaw, 10);
     return year * 10000 + month * 100 + day;
@@ -726,7 +704,7 @@ function getStartDateSortValue(dateStr) {
 
   const yearMatch = clean.match(/(194\d)/);
   if (yearMatch) {
-    return parseInt(yearMatch[1], 10) * 10000;
+    return parseInt(yearMatch.at(1), 10) * 10000;
   }
 
   return 99999999;
@@ -742,7 +720,7 @@ function classifyUnit(msbRaw) {
     const numMatch = s.match(/(\d+)/);
     return {
       type: "company",
-      num: numMatch ? parseInt(numMatch[1], 10) : 999999,
+      num: numMatch ? parseInt(numMatch.at(1), 10) : 999999,
       dupIndex: 0,
       isGuard: /гв/i.test(s)
     };
@@ -750,9 +728,9 @@ function classifyUnit(msbRaw) {
 
   const omsbMatch = s.match(/^(\d+)(?:\s*\[(\d+)\])?(.*)$/i);
   if (omsbMatch) {
-    const baseNum = parseInt(omsbMatch[1], 10);
-    const dupIdx = omsbMatch[2] ? parseInt(omsbMatch[2], 10) : 1;
-    const rest = (omsbMatch[3] || "").trim();
+    const baseNum = parseInt(omsbMatch.at(1), 10);
+    const dupIdx = omsbMatch.at(2) ? parseInt(omsbMatch.at(2), 10) : 1;
+    const rest = (omsbMatch.at(3) || "").trim();
     if (/^(ппг|хппг|угпэп|эп|сэг)/i.test(rest)) {
       return { type: "misc", num: baseNum, dupIndex: dupIdx, isGuard: false };
     }
@@ -767,7 +745,6 @@ function classifyUnit(msbRaw) {
   return { type: "misc", num: 999999, dupIndex: 0, isGuard: false };
 }
 
-// Умная проверка совпадения токена (целые числа + префикс слов; не ищет в датах и № дела)
 function prepareSearchCorpus(text, rawQuery) {
   let base = (text || "").toLowerCase();
   if (!rawQuery.includes("[") && !rawQuery.includes("]")) {
@@ -780,20 +757,15 @@ function matchesToken(corpus, token) {
   if (!token) return true;
   const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-  // Если токен — чистое число (например "3", "2", "33", "62"):
-  // ищем его как отдельное целое число (не приклеенное к другим цифрам, чтобы "3" не находило "33" или "134")
   if (/^\d+$/.test(token)) {
-    const numRegex = new RegExp(`(?<!\d)${escaped}(?!\d)`);
+    const numRegex = new RegExp(`(?<!\\d)${escaped}(?!\\d)`);
     return numRegex.test(corpus);
   }
 
-  // Если токен в квадратных скобках, например "[2]"
   if (/^\[\d+\]$/.test(token)) {
     return corpus.includes(token);
   }
 
-  // Для слов и смешанных обозначений ("иван", "сд", "гв", "62(3)"):
-  // ищем от начала слова/токена
   const wordRegex = new RegExp(`(?<![а-яёa-z0-9])${escaped}`, "i");
   return wordRegex.test(corpus);
 }
@@ -816,8 +788,7 @@ function highlightText(text, tokens) {
     const escapedTok = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     let regex;
     if (/^\d+$/.test(tok)) {
-      // Подсвечиваем только целое число и не внутри [2]
-      regex = new RegExp(`(?<!\[)(?<!\d)(${escapedTok})(?!\d)(?!\])`, "gi");
+      regex = new RegExp(`(?<!\\[)(?<!\\d)(${escapedTok})(?!\\d)(?!\\])`, "gi");
     } else if (/^\[\d+\]$/.test(tok)) {
       regex = new RegExp(`(${escapedTok})`, "gi");
     } else {
@@ -947,9 +918,7 @@ let openUnits = new Set();
 function renderCatalog(filterQuery = "") {
   const root = document.getElementById("catalogRoot");
   const rawQ = filterQuery.trim();
-  const tokens = rawQ
-    ? rawQ.toLowerCase().split(/\s+/).filter(Boolean)
-    : [];
+  const tokens = rawQ ? rawQ.toLowerCase().split(/\s+/).filter(Boolean) : [];
 
   let visibleUnitsCount = 0;
   let visibleRowsCount = 0;
@@ -966,288 +935,9 @@ function renderCatalog(filterQuery = "") {
         return;
       }
 
-      // Ищем ТОЛЬКО по смысловым полям: № ОМСБ, Доп.№ ОМСБ, Воинская часть, Наименование, Примечания
-      // (исключаем № дела и Даты, чтобы не было ложного шума по годам и номерам дел)
       const unitSearchCorpus = prepareSearchCorpus(
         `${unit.key} ${unit.divisions} ${unit.alts.join(" ")} ` +
         unit.rows.map(r => `${r.unit} ${r.title} ${r.note}`).join(" "),
         rawQ
       );
 
-      const allTokensInUnit = tokens.every(t => matchesToken(unitSearchCorpus, t));
-      if (!allTokensInUnit) return;
-
-      const filteredRows = unit.rows.filter(r => {
-        const rowSearchCorpus = prepareSearchCorpus(
-          `${unit.key} ${unit.divisions} ${unit.alts.join(" ")} ${r.unit} ${r.title} ${r.note}`,
-          rawQ
-        );
-        return tokens.every(t => matchesToken(rowSearchCorpus, t));
-      });
-
-      const finalRows = filteredRows.length > 0 ? filteredRows : unit.rows;
-      matchedUnits.push({ unit, rows: finalRows });
-      visibleUnitsCount++;
-      visibleRowsCount += finalRows.length;
-    });
-
-    if (matchedUnits.length === 0) return;
-
-    const isRangeOpen = tokens.length > 0 || openRanges.has(sec.id);
-    const totalCasesInSec = matchedUnits.reduce((acc, item) => acc + item.rows.length, 0);
-
-    html += `<section class="range-group ${isRangeOpen ? "open" : ""}" data-range-id="${sec.id}">`;
-    html += `
-      <div class="range-header" onclick="toggleRange('${sec.id}')">
-        <div class="range-title">
-          <span class="range-chevron">▶</span>
-          <span>${escapeHtml(sec.title)}</span>
-        </div>
-        <div class="range-meta">Подразделений: ${matchedUnits.length} • Дел: ${totalCasesInSec}</div>
-      </div>
-    `;
-
-    html += `<div class="range-body">`;
-    matchedUnits.forEach(({ unit, rows }) => {
-      const isUnitOpen = tokens.length > 0 || openUnits.has(unit.key);
-      const displayLabel = unit.meta.type === "omsb"
-        ? `ОМСБ № ${unit.key}`
-        : unit.key;
-
-      let altHtml = "";
-      if (unit.alts.length > 0) {
-        const links = unit.alts.map(alt => {
-          const targetExists = currentCatalog.allUnits.some(u => u.key.toLowerCase() === alt.toLowerCase());
-          if (targetExists) {
-            return `<span class="alt-link" onclick="jumpToUnit(event, '${escapeHtml(alt)}')" title="Перейти к карточке ${{escapeHtml(alt)}}">${highlightText(alt, tokens)}</span>`;
-          }
-          return highlightText(alt, tokens);
-        }).join(", ");
-        altHtml = `<span class="alt-badge">Возможный доп.№ мсб: ${links}</span>`;
-      }
-
-      html += `<div class="unit-card ${isUnitOpen ? "open" : ""}" id="${unit.domId}" data-unit-key="${escapeHtml(unit.key)}">`;
-      html += `
-        <div class="unit-header" onclick="toggleUnit('${escapeHtml(unit.key)}')">
-          <div class="unit-main-info">
-            <span class="unit-chevron">▶</span>
-            <span class="unit-num ${unit.meta.isGuard ? "is-guard" : ""}">${highlightText(displayLabel, tokens)}</span>
-            ${altHtml}
-            ${unit.divisions ? `<span class="unit-divisions">— ${highlightText(unit.divisions, tokens)}</span>` : ""}
-          </div>
-          <div class="unit-tags">
-            <span class="count-pill">Дел: ${rows.length}</span>
-          </div>
-        </div>
-      `;
-
-      html += `<div class="unit-body">`;
-      if (isUnitOpen) {
-        html += renderCasesTable(rows, tokens);
-      }
-      html += `</div></div>`;
-    });
-    html += `</div></section>`;
-  });
-
-  if (!html) {
-    html = `<div class="empty-msg">По запросу «<strong>${escapeHtml(rawQ)}</strong>» ничего не найдено. Попробуйте изменить номер или убрать лишние символы.</div>`;
-  }
-
-  root.innerHTML = html;
-  document.getElementById("statsLabel").textContent =
-    `Показано подразделений: ${visibleUnitsCount} • Архивных записей: ${visibleRowsCount}`;
-}
-
-function renderCasesTable(rows, tokens) {
-  let t = `
-    <table class="cases-table">
-      <thead>
-        <tr>
-          <th style="width:90px;">№ дела</th>
-          <th style="width:180px;">Воинская часть</th>
-          <th>Наименование документа</th>
-          <th style="width:185px;">Даты</th>
-          <th style="width:210px;">Примечание / Фонд</th>
-          <th style="width:110px;">ОБД</th>
-        </tr>
-      </thead>
-      <tbody>
-  `;
-
-  rows.forEach(r => {
-    const isRef = !r.dates && /в документах/i.test(r.title || "");
-    let actionCell = "—";
-    if (r.url && /^https?:\/\//i.test(r.url.trim())) {
-      actionCell = `<a class="obd-btn" href="${escapeHtml(r.url.trim())}" target="_blank" rel="noopener noreferrer">Открыть</a>`;
-    } else if (isRef) {
-      const refMatch = (r.title || "").match(/ОМСБ\s+([0-9а-яё\s\[\]]+)/i);
-      if (refMatch) {
-        const targetKey = refMatch[1].trim();
-        const targetUnit = currentCatalog.allUnits.find(u => u.key.toLowerCase() === targetKey.toLowerCase());
-        if (targetUnit) {
-          actionCell = `<button class="btn" style="padding:3px 8px; font-size:12px;" onclick="jumpToUnit(event, '${escapeHtml(targetUnit.key)}')">Перейти →</button>`;
-        }
-      }
-    }
-
-    // № дела и Даты не подсвечиваем поисковым маркером, так как поиск по ним отключён
-    t += `
-      <tr class="${isRef ? "ref-row" : ""}">
-        <td><strong>${escapeHtml(r.delo || "—")}</strong></td>
-        <td>${highlightText(r.unit || "—", tokens)}</td>
-        <td>${highlightText(r.title || "—", tokens)}</td>
-        <td>${escapeHtml(r.dates || "—")}</td>
-        <td>${highlightText(r.note || "", tokens)}</td>
-        <td>${actionCell}</td>
-      </tr>
-    `;
-  });
-
-  t += `</tbody></table>`;
-  return t;
-}
-
-window.toggleRange = function(rangeId) {
-  if (openRanges.has(rangeId)) {
-    openRanges.delete(rangeId);
-  } else {
-    openRanges.add(rangeId);
-  }
-  renderCatalog(document.getElementById("searchInput").value);
-};
-
-window.toggleUnit = function(unitKey) {
-  if (openUnits.has(unitKey)) {
-    openUnits.delete(unitKey);
-  } else {
-    openUnits.add(unitKey);
-  }
-  renderCatalog(document.getElementById("searchInput").value);
-};
-
-window.jumpToUnit = function(event, targetKey) {
-  event.stopPropagation();
-  const target = currentCatalog.allUnits.find(u => u.key.toLowerCase() === targetKey.toLowerCase());
-  if (!target) return;
-
-  const parentSec = currentCatalog.sections.find(sec => sec.units.some(u => u.key === target.key));
-  if (parentSec) openRanges.add(parentSec.id);
-  openUnits.add(target.key);
-
-  renderCatalog(document.getElementById("searchInput").value);
-
-  setTimeout(() => {
-    const el = document.getElementById(target.domId);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-      el.classList.add("flash");
-      setTimeout(() => el.classList.remove("flash"), 1600);
-    }
-  }, 60);
-};
-
-async function loadDatabase(forceRefresh = false) {
-  const statusEl = document.getElementById("sourceStatus");
-  const csvUrl = (GOOGLE_SHEET_CSV_URL || "").trim();
-
-  if (!csvUrl) {
-    currentCatalog = buildCatalog(FALLBACK_ROWS);
-    statusEl.textContent = "Режим: демонстрационная база (вставьте ссылку CSV в код)";
-    renderCatalog(document.getElementById("searchInput").value);
-    return;
-  }
-
-  statusEl.textContent = "Загрузка актуальной таблицы из Google Диска...";
-  try {
-    const fetchUrl = forceRefresh
-      ? csvUrl + (csvUrl.includes("?") ? "&" : "?") + "_t=" + Date.now()
-      : csvUrl;
-    const resp = await fetch(fetchUrl);
-    if (!resp.ok) throw new Error("HTTP " + resp.status);
-    const text = await resp.text();
-    const parsed = csvRowsToObjects(parseCSV(text));
-    if (parsed.length === 0) throw new Error("Пустая таблица");
-
-    const nowTs = Date.now();
-    localStorage.setItem("omsb_cached_rows_v1", JSON.stringify(parsed));
-    localStorage.setItem("omsb_cached_ts_v1", String(nowTs));
-
-    currentCatalog = buildCatalog(parsed);
-    statusEl.textContent = `Обновлено по состоянию на ${formatTimestamp(nowTs)} (записей: ${parsed.length})`;
-  } catch (err) {
-    const cached = localStorage.getItem("omsb_cached_rows_v1");
-    const cachedTs = localStorage.getItem("omsb_cached_ts_v1");
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      currentCatalog = buildCatalog(parsed);
-      const timeNote = cachedTs ? ` от ${formatTimestamp(Number(cachedTs))}` : "";
-      statusEl.textContent = `Офлайн-режим: сохранённая копия${timeNote} (записей: ${parsed.length})`;
-    } else {
-      currentCatalog = buildCatalog(FALLBACK_ROWS);
-      statusEl.textContent = "Ошибка загрузки Google Таблицы — показана демо-база";
-    }
-  }
-  renderCatalog(document.getElementById("searchInput").value);
-}
-
-// Умный запуск поиска: сразу по Enter или через 300 мс после завершения ввода
-const searchInput = document.getElementById("searchInput");
-const clearBtn = document.getElementById("clearSearch");
-let searchDebounceTimer = null;
-
-function runSearchNow() {
-  clearTimeout(searchDebounceTimer);
-  renderCatalog(searchInput.value);
-}
-
-searchInput.addEventListener("input", () => {
-  clearBtn.style.display = searchInput.value ? "block" : "none";
-  clearTimeout(searchDebounceTimer);
-  searchDebounceTimer = setTimeout(() => {
-    renderCatalog(searchInput.value);
-  }, 300);
-});
-
-searchInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    runSearchNow();
-  }
-});
-
-clearBtn.addEventListener("click", () => {
-  searchInput.value = "";
-  clearBtn.style.display = "none";
-  runSearchNow();
-  searchInput.focus();
-});
-
-document.getElementById("expandAllBtn").addEventListener("click", () => {
-  currentCatalog.sections.forEach(s => openRanges.add(s.id));
-  currentCatalog.allUnits.forEach(u => openUnits.add(u.key));
-  renderCatalog(searchInput.value);
-});
-
-document.getElementById("collapseAllBtn").addEventListener("click", () => {
-  openRanges.clear();
-  openUnits.clear();
-  renderCatalog(searchInput.value);
-});
-
-document.getElementById("reloadDataBtn").addEventListener("click", () => {
-  loadDatabase(true);
-});
-
-const backToTopBtn = document.getElementById("backToTop");
-window.addEventListener("scroll", () => {
-  backToTopBtn.style.display = window.scrollY > 350 ? "block" : "none";
-});
-backToTopBtn.addEventListener("click", () => {
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
-
-loadDatabase(false);
-</script>
-</body>
-</html>
