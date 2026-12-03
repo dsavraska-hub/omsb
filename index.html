@@ -1327,6 +1327,7 @@ searchInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
     e.preventDefault();
     runSearchNow();
+    searchInput.blur();
   }
 });
 
