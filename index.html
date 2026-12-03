@@ -1278,13 +1278,13 @@ async function loadDatabase(forceRefresh = false) {
     localStorage.setItem("omsb_cached_ts_v1", String(nowTs));
 
     currentCatalog = buildCatalog(parsed);
-    statusEl.textContent = `Актуальность сведений: ${formatTimestamp(nowTs)} (записей: ${parsed.length})`;
+    statusEl.textContent = `Актуальность сведений (данные онлайн): ${formatTimestamp(nowTs)} (записей: ${parsed.length})`;
     renderCatalog(document.getElementById("searchInput").value);
   } catch (err) {
     if (cached) {
       const parsedCached = JSON.parse(cached);
-      const timeNote = cachedTs ? ` от ${formatTimestamp(Number(cachedTs))}` : "";
-      statusEl.textContent = `Офлайн-режим: кэш${timeNote} (записей: ${parsedCached.length})`;
+     const timeNote = cachedTs ? `: ${formatTimestamp(Number(cachedTs))}` : "";
+      statusEl.textContent = `Актуальность сведений (офлайн, данные из кэша)${timeNote} (записей: ${parsedCached.length})`;
     } else {
       statusEl.textContent = `Ошибка загрузки таблицы (${err.message})`;
     }
