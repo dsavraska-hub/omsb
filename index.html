@@ -563,9 +563,24 @@
       padding: 12px 14px;
     }
 
-    .header-collage-img,
+     .header-collage-wrap,
     .obd-banner-img {
-      height: 84px;
+      display: none;
+    }
+
+    .header-right {
+      margin-top: 8px;
+    }
+
+    .obd-link-wrap::after {
+      content: "Источник: ОБД «Мемориал» ↗";
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: #f4efe6;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 5px;
     }
 
     header.site-header h1 {
@@ -1378,7 +1393,20 @@ if (backToTopBtn) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 }
+(function adaptSearchPlaceholderForMobile() {
+  const input = document.getElementById("searchInput");
+  if (!input) return;
+  const fullText = input.getAttribute("placeholder");
+  const shortText = "Поиск: 240, 33 62, 33, гв. 240, схемы 11";
 
+  function applyPlaceholder() {
+    input.placeholder = window.innerWidth <= 640 ? shortText : fullText;
+  }
+
+  applyPlaceholder();
+  window.addEventListener("resize", applyPlaceholder);
+})();
+  
 loadDatabase(false);
 </script>
 </body>
