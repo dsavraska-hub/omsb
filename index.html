@@ -151,7 +151,8 @@
     width: 100%;
     padding: 10px 36px 10px 14px;
     font-size: 15px;
-    border: 1px solid #b9b1a3;
+    border: 2px solid var(--accent);
+    box-shadow: 0 2px 6px rgba(43, 84, 126, 0.14);
     border-radius: 6px;
     background: #fff;
     color: var(--text);
@@ -556,6 +557,87 @@
     background: #fde68a;
     text-decoration: none !important;
   }
+  /* Адаптация только для смартфонов (на ПК не влияет) */
+  @media (max-width: 640px) {
+    header.site-header {
+      padding: 12px 14px;
+    }
+
+    .header-collage-img,
+    .obd-banner-img {
+      height: 84px;
+    }
+
+    header.site-header h1 {
+      font-size: 18px;
+    }
+
+    header.site-header p.lead {
+      font-size: 12.5px;
+    }
+
+    .sticky-controls {
+      position: static;
+      padding: 10px 12px;
+    }
+
+    .controls-inner {
+      gap: 8px;
+    }
+
+    .search-wrap {
+      min-width: 100%;
+    }
+
+    #searchInput {
+      font-size: 16px;
+      padding: 10px 34px 10px 12px;
+    }
+
+    #searchInput::placeholder {
+      font-size: 12px;
+    }
+
+    .controls-inner .btn {
+      flex: 1 1 auto;
+      text-align: center;
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+
+    .status-bar {
+      font-size: 11.5px;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    main.container {
+      margin: 14px auto 30px auto;
+      padding: 0 10px;
+    }
+
+    .range-header {
+      padding: 11px 12px;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .range-title {
+      font-size: 15px;
+    }
+
+    .unit-header {
+      padding: 10px 12px;
+    }
+
+    .search-toast {
+      white-space: normal;
+      max-width: calc(100% - 44px);
+      font-size: 11.5px;
+      line-height: 1.25;
+      padding: 4px 8px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -623,7 +705,9 @@
 <script>
 const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSLGd6h48ok8UcplKNcyVJqaXTIabLHKjdp_W0LWj402WWEtH76v7YCAa-JNHpUW9xzfNs57twCA-SI/pub?gid=288235044&single=true&output=csv";
 const SUPPORT_URL = "";
-
+// Показывать кнопку «Обновить базу» (true — для отладки, false — для продакшена)
+const SHOW_RELOAD_BUTTON = true;
+  
 const FALLBACK_ROWS = [
   { delo: "132", msb: "33", altMsb: "МСР 44 сбр", unit: "62 сд(3)", title: "Алфавитная книга умерших", dates: "21.07.1942-17.08.1942", url: "https://obd-memorial.ru", note: "" }
 ];
@@ -639,7 +723,13 @@ const FALLBACK_ROWS = [
     }
   }
 })();
-
+(function initReloadButtonVisibility() {
+  const btn = document.getElementById("reloadDataBtn");
+  if (btn && !SHOW_RELOAD_BUTTON) {
+    btn.style.display = "none";
+  }
+})();
+  
 function formatTimestamp(ts) {
   const d = new Date(ts);
   const pad = n => String(n).padStart(2, "0");
@@ -1188,7 +1278,7 @@ async function loadDatabase(forceRefresh = false) {
     localStorage.setItem("omsb_cached_ts_v1", String(nowTs));
 
     currentCatalog = buildCatalog(parsed);
-    statusEl.textContent = `Обновлено по состоянию на ${formatTimestamp(nowTs)} (записей: ${parsed.length})`;
+    statusEl.textContent = `Актуальность сведений: ${formatTimestamp(nowTs)} (записей: ${parsed.length})`;
     renderCatalog(document.getElementById("searchInput").value);
   } catch (err) {
     if (cached) {
