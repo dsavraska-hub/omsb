@@ -465,12 +465,12 @@
 
   .obd-btn {
     display: inline-block;
-    padding: 3px 9px;
+    padding: 3px 7px;
     background: var(--accent);
     color: #fff !important;
     text-decoration: none;
     border-radius: 4px;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 500;
     white-space: nowrap;
   }
@@ -480,10 +480,11 @@
   }
 
   mark {
-    background: var(--highlight);
-    color: inherit;
-    padding: 0 2px;
-    border-radius: 2px;
+    background: #fde047;
+    color: #111;
+    padding: 1px 4px;
+    border-radius: 3px;
+    border-bottom: 2px solid #d97706;
   }
 
   .empty-msg {
@@ -665,7 +666,7 @@
 
     <div class="header-text-block">
       <div class="badge-era">★ 1941 – 1945 • Архивный указатель ЦАМО</div>
-      <h1>Справочник документов медсанбатов Красной армии (1941–1945)</h1>
+      <h1>Справочник документов медсанбатов Красной армии<br> 1941–1945</h1>
       <p class="lead">
         Систематизированный перечень архивных дел отдельных медико-санитарных батальонов (ОМСБ), медико-санитарных рот и взводов из фондов ЦАМО РФ (по умолчанию — Фонд 58, опись А-71693).
       </p>
@@ -1180,7 +1181,7 @@ function renderCasesTable(rows, tokens) {
           <th>Наименование документа</th>
           <th style="width:185px;">Даты</th>
           <th style="width:210px;">Примечание / Фонд</th>
-          <th style="width:110px;">ОБД</th>
+          <th style="width:130px;">ОБД</th>
         </tr>
       </thead>
       <tbody>
@@ -1190,7 +1191,7 @@ function renderCasesTable(rows, tokens) {
     const isRef = !r.dates && /в документах/i.test(r.title || "");
     let actionCell = "—";
     if (r.url && /^https?:\/\//i.test(r.url.trim())) {
-      actionCell = `<a class="obd-btn" href="${escapeHtml(r.url.trim())}" target="_blank" rel="noopener noreferrer">Открыть</a>`;
+      actionCell = `<a class="obd-btn" href="${escapeHtml(r.url.trim())}" target="_blank" rel="noopener noreferrer">Открыть в ОБД</a>`;
     } else if (isRef) {
       const refMatch = (r.title || "").match(/ОМСБ\s+([0-9а-яё\s\[\]]+)/i);
       if (refMatch) {
