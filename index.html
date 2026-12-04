@@ -683,7 +683,7 @@
 <div class="sticky-controls">
   <div class="controls-inner">
     <div class="search-wrap">
-      <input type="text" id="searchInput" placeholder="Умный поиск: введите (через пробел для уточнения) № ОМСБ, часть, документ (например: 240, 33 62, 33 [2], гв. 240, схемы 11)">
+      <input type="text" id="searchInput" placeholder="Умный поиск: введите (через пробел для уточнения) № ОМСБ, часть, документ, номер дела (например: 240, 33 62, 33 [2], гв. 240, схемы 11)">
       <div id="searchToast" class="search-toast">Сначала очистите строку поиска (нажмите ✕)</div>
       <button class="clear-btn" id="clearSearch" title="Очистить поиск">×</button>
     </div>
@@ -1083,7 +1083,7 @@ function renderCatalog(filterQuery = "") {
 
       const unitSearchCorpus = prepareSearchCorpus(
         `${unit.key} ${unit.divisions} ${unit.alts.join(" ")} ` +
-        unit.rows.map(r => `${r.unit} ${r.title} ${r.note}`).join(" "),
+        unit.rows.map(r => `${r.delo} ${r.unit} ${r.title} ${r.note}`).join(" "),
         rawQ
       );
 
@@ -1092,7 +1092,7 @@ const allTokensInUnit = tokens.every(t => matchesToken(unitSearchCorpus, t));
 
       const filteredRows = unit.rows.filter(r => {
         const rowSearchCorpus = prepareSearchCorpus(
-          `${unit.key} ${unit.divisions} ${unit.alts.join(" ")} ${r.unit} ${r.title} ${r.note}`,
+          `${unit.key} ${unit.divisions} ${unit.alts.join(" ")} ${r.delo} ${r.unit} ${r.title} ${r.note}`,
           rawQ
         );
         return tokens.every(t => matchesToken(rowSearchCorpus, t));
@@ -1204,7 +1204,7 @@ function renderCasesTable(rows, tokens) {
 
     t += `
      <tr class="${isRef ? "ref-row" : ""}">
-        <td>${escapeHtml(r.delo || "—")}</td>
+        <td>${highlightText(r.delo || "—", tokens)}</td>
         <td><strong>${highlightText(r.unit || "—", tokens)}</strong></td>
         <td>${highlightText(r.title || "—", tokens)}</td>
         <td>${escapeHtml(r.dates || "—")}</td>
