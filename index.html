@@ -436,6 +436,7 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 13.5px;
+    font-style: normal;
   }
 
   table.cases-table th {
@@ -452,6 +453,19 @@
     padding: 8px 12px;
     border-bottom: 1px solid #ece7dd;
     vertical-align: top;
+    font-style: normal;
+  }
+
+  table.cases-table td:first-child {
+    background: #f3efe6;
+    color: #4b463f;
+    font-weight: 500;
+    border-right: 1px solid var(--border);
+  }
+
+  table.cases-table td:nth-child(4) {
+    font-size: 12px;
+    white-space: nowrap;
   }
 
   table.cases-table tr:last-child td {
@@ -460,9 +474,11 @@
 
   table.cases-table tr.ref-row {
     background: #fcfaf2;
-    font-style: italic;
   }
 
+  table.cases-table tr.ref-row td:first-child {
+    background: #f3efe6;
+  }
   .obd-btn {
     display: inline-block;
     padding: 3px 7px;
@@ -1194,9 +1210,9 @@ function renderCasesTable(rows, tokens) {
           <th style="width:90px;">№ дела</th>
           <th style="width:180px;">Воинская часть</th>
           <th>Наименование документа</th>
-          <th style="width:185px;">Даты</th>
-          <th style="width:210px;">Примечание / Фонд</th>
-          <th style="width:130px;">ОБД</th>
+          <th style="width:215px;">Даты</th>
+          <th style="width:190px;">Примечание / Фонд</th>
+          <th style="width:120px;">ОБД</th>
         </tr>
       </thead>
       <tbody>
