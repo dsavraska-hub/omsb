@@ -757,12 +757,13 @@
     <button class="btn" id="expandAllBtn">Развернуть всё</button>
     <button class="btn" id="collapseAllBtn">Свернуть всё</button>
     <button class="btn btn-accent" id="reloadDataBtn" title="Загрузить свежие данные из Google Таблицы">↻ Обновить базу</button>
-  </div>
   <div class="status-bar">
-    <span id="statsLabel">Загрузка справочника...</span>
-    <span id="sourceStatus">Режим: демонстрационная база</span>
+    <span class="status-hint">* Номера в квадратных скобках (например, <strong>93 [2]</strong>, <strong>93 [3]</strong>) — одноимённые медсанбаты разных формирований (дубликаты).</span>
+    <div class="status-right">
+      <span id="sourceStatus">Режим: демонстрационная база</span>
+      <span id="statsLabel">Загрузка справочника...</span>
+    </div>
   </div>
-</div>
   
 <main class="container" id="catalogRoot"></main>
   
