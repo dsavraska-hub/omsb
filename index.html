@@ -322,18 +322,18 @@
   .unit-card {
     background: #ffffff;
     border: 1px solid var(--border);
-    border-radius: 5px;
-    margin-bottom: 8px;
+    border-radius: 6px;
+    margin-bottom: 10px;
     transition: box-shadow 0.2s, border-color 0.2s;
     scroll-margin-top: 90px;
   }
-  
-.unit-card.open {
-    border: 2px solid var(--accent);
-    box-shadow: 0 3px 10px rgba(43, 84, 126, 0.14);
+
+  .unit-card.open {
+    border: 3px solid #527699;
+    box-shadow: 0 4px 14px rgba(43, 84, 126, 0.16);
     overflow: hidden;
   }
-  
+
   .unit-card:last-child {
     margin-bottom: 0;
   }
@@ -755,6 +755,11 @@
 </footer>
 
 <script>
+  if ("scrollRestoration" in history) {
+  history.scrollRestoration = "manual";
+}
+window.scrollTo(0, 0);
+  
 const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4RBeN3hzZH1fQAqvMtP5aK2F4QenGkxQ1RoKD9Agt5nWF_89rCpiQIyy-kI7ZQGI17mzdxiPhWvjZ/pub?gid=229307109&single=true&output=csv";
 // const SUPPORT_URL = "https://boosty.to";
 const SUPPORT_URL = "";
