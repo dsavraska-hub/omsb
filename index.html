@@ -244,13 +244,7 @@
     transform: translateY(-50%) translateX(0);
   }
   
-  .btn-accent {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-  }
-
-  .btn-accent:hover {
+ .btn-accent:hover {
     background: #214263;
   }
 
@@ -263,12 +257,13 @@
     justify-content: space-between;
     align-items: flex-start;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 12px;
   }
 
   .status-hint {
     color: #2b547e;
     font-weight: 500;
+    line-height: 1.35;
   }
 
   .status-right {
@@ -758,7 +753,7 @@
     <button class="btn" id="collapseAllBtn">Свернуть всё</button>
     <button class="btn btn-accent" id="reloadDataBtn" title="Загрузить свежие данные из Google Таблицы">↻ Обновить базу</button>
   <div class="status-bar">
-    <span class="status-hint">* Номера в квадратных скобках (например, <strong>93 [2]</strong>, <strong>93 [3]</strong>) — одноимённые медсанбаты разных формирований (дубликаты).</span>
+    <span class="status-hint">* Номера в квадратных скобках (например, <strong>93 [2]</strong>, <strong>93 [3]</strong>) —<br>одноимённые медсанбаты разных частей/формирований (дубликаты).</span>
     <div class="status-right">
       <span id="sourceStatus">Режим: демонстрационная база</span>
       <span id="statsLabel">Загрузка справочника...</span>
